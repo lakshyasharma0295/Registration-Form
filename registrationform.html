@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Aether</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --border-active: #c9a84c;
+    --gold: #c9a84c;
+    --gold-light: #e8c96d;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e4dc;
+    --text-muted: #6b6560;
+    --text-dim: #9b9590;
+    --error: #c0504d;
+    --error-dim: rgba(192,80,77,0.12);
+    --success: #6aab74;
+    --success-dim: rgba(106,171,116,0.12);
+    --warn: #c9923a;
+    --warn-dim: rgba(201,146,58,0.12);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* Corner decorations */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 0 0, rgba(201,168,76,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 40px 20px;
+    position: relative;
+  }
+
+  /* Decorative lines */
+  .deco-line-v {
+    position: fixed;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.12) 30%, rgba(201,168,76,0.12) 70%, transparent);
+    pointer-events: none;
+  }
+  .deco-line-v.left { left: 60px; }
+  .deco-line-v.right { right: 60px; }
+
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+    animation: cardReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Gold corner accents */
+  .card::before, .card::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .card::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .card-inner-corners::before,
+  .card-inner-corners::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--gold);
+    border-style: solid;
+  }
+  .card-inner-corners::before { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+  .card-inner-corners::after  { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+
+  .card-header {
+    padding: 40px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.3s forwards;
+  }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.45s forwards;
+  }
+
+  .card-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .card-subtitle {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.55s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-body {
+    padding: 36px 40px 40px;
+  }
+
+  /* Field group */
+  .field {
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s forwards;
+  }
+  .field:nth-child(1) { animation-delay: 0.6s; }
+  .field:nth-child(2) { animation-delay: 0.7s; }
+  .field:nth-child(3) { animation-delay: 0.8s; }
+  .field:nth-child(4) { animation-delay: 0.9s; }
+
+  .field-label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    transition: color 0.2s;
+  }
+
+  .field:focus-within .field-label {
+    color: var(--gold);
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 13px 44px 13px 16px;
+    outline: none;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    -webkit-appearance: none;
+  }
+
+  .input-wrap input::placeholder { color: #3a3a3a; }
+
+  .input-wrap input:focus {
+    border-color: var(--gold);
+    background: #161616;
+    box-shadow: 0 0 0 3px var(--gold-dim), inset 0 1px 0 rgba(201,168,76,0.06);
+  }
+
+  .input-wrap input.valid {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px var(--success-dim);
+  }
+
+  .input-wrap input.invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px var(--error-dim);
+  }
+
+  /* Input status icon */
+  .input-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  /* Toggle password button */
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s;
+    z-index: 2;
+  }
+  .toggle-pw:hover { color: var(--gold); }
+  .toggle-pw svg { width: 16px; height: 16px; }
+
+  /* Inline message */
+  .field-msg {
+    margin-top: 6px;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    min-height: 16px;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .field-msg.error { color: var(--error); }
+  .field-msg.success { color: var(--success); }
+  .field-msg.info { color: var(--text-muted); }
+
+  /* Password strength meter */
+  .strength-wrap {
+    margin-top: 10px;
+  }
+  .strength-bar-track {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .strength-bar-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1), background 0.4s;
+    background: var(--error);
+  }
+  .strength-label {
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .strength-dots {
+    display: flex;
+    gap: 4px;
+  }
+  .strength-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+
+  /* Requirements checklist */
+  .pw-reqs {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .pw-req {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.2s;
+  }
+  .pw-req .req-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .pw-req.met { color: var(--success); }
+  .pw-req.met .req-dot { background: var(--success); }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.3s;
+    opacity: 0;
+    animation: fadeUp 0.5s 1s forwards;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 0;
+  }
+
+  .submit-btn:hover::before { transform: translateX(0); }
+  .submit-btn:hover { color: var(--black); }
+
+  .submit-btn span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .submit-btn:active { transform: scale(0.99); }
+
+  .submit-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Submissions log */
+  .log-section {
+    margin-top: 32px;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s 1.1s forwards;
+  }
+
+  .log-title {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .log-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .log-count {
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-size: 9px;
+    padding: 2px 7px;
+    letter-spacing: 0.1em;
+  }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .log-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: logSlide 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    position: relative;
+  }
+
+  .log-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gold);
+  }
+
+  @keyframes logSlide {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-avatar {
+    width: 28px; height: 28px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    display: grid;
+    place-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .log-info { flex: 1; min-width: 0; }
+  .log-name {
+    color: var(--text);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-email {
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    margin-top: 2px;
+  }
+  .log-time {
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    border: 1px dashed var(--border);
+  }
+
+  /* Success toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    padding: 16px 20px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.4s;
+    z-index: 999;
+    max-width: 300px;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .toast-icon { font-size: 16px; }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 0;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Responsive */
+  @media (max-width: 540px) {
+    .card-header, .card-body { padding-left: 24px; padding-right: 24px; }
+    .card-title { font-size: 34px; }
+    .deco-line-v { display: none; }
+    .pw-reqs { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deco-line-v left"></div>
+<div class="deco-line-v right"></div>
+
+<div class="page">
+  <div class="card card-inner-corners">
+    <div class="card-header">
+      <div class="brand">✦ Lakshya Sharma</div>
+      <h1 class="card-title">Create an<br><em>account</em></h1>
+      <p class="card-subtitle">Begin your journey — all fields are required.</p>
+    </div>
+
+    <div class="card-body">
+      <form id="regForm" novalidate autocomplete="off">
+
+        <!-- Full Name -->
+        <div class="field" id="field-name">
+          <label class="field-label" for="name">Full Name</label>
+          <div class="input-wrap">
+            <input type="text" id="name" placeholder="e.g. Elara Voss" autocomplete="off" spellcheck="false">
+            <span class="input-icon" id="icon-name"></span>
+          </div>
+          <div class="field-msg info" id="msg-name">Minimum 2 words, letters only</div>
+        </div>
+
+        <!-- Email -->
+        <div class="field" id="field-email">
+          <label class="field-label" for="email">Email Address</label>
+          <div class="input-wrap">
+            <input type="email" id="email" placeholder="you@domain.com" autocomplete="off" spellcheck="false">
+            <span class="input-icon" id="icon-email"></span>
+          </div>
+          <div class="field-msg info" id="msg-email">Enter a valid email address</div>
+        </div>
+
+        <!-- Phone -->
+        <div class="field" id="field-phone">
+          <label class="field-label" for="phone">Phone Number</label>
+          <div class="input-wrap">
+            <input type="tel" id="phone" placeholder="+91 98765 43210" autocomplete="off" spellcheck="false" maxlength="17">
+            <span class="input-icon" id="icon-phone"></span>
+          </div>
+          <div class="field-msg info" id="msg-phone">10–15 digits, optional + prefix</div>
+        </div>
+
+        <!-- Password -->
+        <div class="field" id="field-password">
+          <label class="field-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Create a strong password" autocomplete="new-password" spellcheck="false">
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Strength meter -->
+          <div class="strength-wrap" id="strengthWrap" style="display:none">
+            <div class="strength-bar-track">
+              <div class="strength-bar-fill" id="strengthBar"></div>
+            </div>
+            <div class="strength-label">
+              <span id="strengthText">—</span>
+              <div class="strength-dots">
+                <div class="strength-dot" id="dot1"></div>
+                <div class="strength-dot" id="dot2"></div>
+                <div class="strength-dot" id="dot3"></div>
+                <div class="strength-dot" id="dot4"></div>
+              </div>
+            </div>
+            <div class="pw-reqs">
+              <div class="pw-req" id="req-len"><span class="req-dot"></span>8+ characters</div>
+              <div class="pw-req" id="req-upper"><span class="req-dot"></span>Uppercase</div>
+              <div class="pw-req" id="req-lower"><span class="req-dot"></span>Lowercase</div>
+              <div class="pw-req" id="req-num"><span class="req-dot"></span>Number</div>
+              <div class="pw-req" id="req-sym"><span class="req-dot"></span>Symbol</div>
+              <div class="pw-req" id="req-nospace"><span class="req-dot"></span>No spaces</div>
+            </div>
+          </div>
+
+          <div class="field-msg info" id="msg-password">At least 8 chars, upper, lower, number</div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" disabled>
+          <span>Create Account →</span>
+        </button>
+      </form>
+
+      <!-- Submissions Log -->
+      <div class="log-section">
+        <div class="log-title">
+          Submissions
+          <span class="log-count" id="logCount">0</span>
+        </div>
+        <div class="log-list" id="logList">
+          <div class="empty-state" id="emptyState">No submissions yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✦</span>
+  <span id="toastMsg">Account registered successfully.</span>
+</div>
+
+<script>
+  // ─── Validators ───────────────────────────────────────────────
+  const validators = {
+    name: (v) => {
+      const trimmed = v.trim();
+      if (!trimmed) return { ok: false, msg: 'Name is required' };
+      if (!/^[a-zA-Z\s'-]+$/.test(trimmed)) return { ok: false, msg: 'Letters only (spaces, hyphens, apostrophes allowed)' };
+      const parts = trimmed.split(/\s+/).filter(Boolean);
+      if (parts.length < 2) return { ok: false, msg: 'Enter first and last name' };
+      if (parts.some(p => p.length < 2)) return { ok: false, msg: 'Each name part must be at least 2 chars' };
+      return { ok: true, msg: '✓ Looks good' };
+    },
+    email: (v) => {
+      const trimmed = v.trim();
+      if (!trimmed) return { ok: false, msg: 'Email is required' };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return { ok: false, msg: 'Invalid email format' };
+      return { ok: true, msg: '✓ Valid email' };
+    },
+    phone: (v) => {
+      const trimmed = v.trim();
+      if (!trimmed) return { ok: false, msg: 'Phone number is required' };
+      const digits = trimmed.replace(/[\s\-().+]/g, '');
+      if (!/^\d+$/.test(digits)) return { ok: false, msg: 'Only digits, spaces, + - ( ) allowed' };
+      if (digits.length < 10 || digits.length > 15) return { ok: false, msg: `${digits.length} digits — need 10–15` };
+      return { ok: true, msg: '✓ Valid number' };
+    },
+    password: (v) => {
+      if (!v) return { ok: false, msg: 'Password is required' };
+      const s = getStrength(v);
+      if (s.score < 3) return { ok: false, msg: 'Password is too weak' };
+      return { ok: true, msg: '✓ Strong password' };
+    }
+  };
+
+  // ─── Password Strength ────────────────────────────────────────
+  function getStrength(pw) {
+    const checks = {
+      len:     pw.length >= 8,
+      upper:   /[A-Z]/.test(pw),
+      lower:   /[a-z]/.test(pw),
+      num:     /[0-9]/.test(pw),
+      sym:     /[^A-Za-z0-9]/.test(pw),
+      nospace: !/\s/.test(pw) && pw.length > 0
+    };
+    let score = Object.values(checks).filter(Boolean).length;
+    if (pw.length >= 12) score = Math.min(score + 1, 6);
+    return { score, checks };
+  }
+
+  const strengthConfig = [
+    { label: 'Very Weak', color: '#c0504d', dots: 1 },
+    { label: 'Weak',      color: '#c0504d', dots: 1 },
+    { label: 'Fair',      color: '#c9923a', dots: 2 },
+    { label: 'Good',      color: '#c9923a', dots: 3 },
+    { label: 'Strong',    color: '#6aab74', dots: 4 },
+    { label: 'Very Strong', color: '#6aab74', dots: 4 },
+  ];
+
+  function updateStrength(pw) {
+    const wrap = document.getElementById('strengthWrap');
+    if (!pw) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+
+    const { score, checks } = getStrength(pw);
+    const cfg = strengthConfig[Math.min(score, 5)];
+    const pct = Math.round(((score + 1) / 7) * 100);
+
+    const bar = document.getElementById('strengthBar');
+    bar.style.width = pct + '%';
+    bar.style.background = cfg.color;
+
+    document.getElementById('strengthText').textContent = cfg.label;
+    document.getElementById('strengthText').style.color = cfg.color;
+
+    [1,2,3,4].forEach(i => {
+      const d = document.getElementById('dot' + i);
+      d.style.background = i <= cfg.dots ? cfg.color : 'var(--border)';
+    });
+
+    const reqMap = { len:'req-len', upper:'req-upper', lower:'req-lower', num:'req-num', sym:'req-sym', nospace:'req-nospace' };
+    Object.entries(checks).forEach(([key, met]) => {
+      document.getElementById(reqMap[key]).classList.toggle('met', met);
+    });
+  }
+
+  // ─── Field state tracking ─────────────────────────────────────
+  const state = { name: false, email: false, phone: false, password: false };
+
+  function validateField(id) {
+    const input = document.getElementById(id);
+    const msg   = document.getElementById('msg-' + id);
+    const icon  = document.getElementById('icon-' + id);
+    const result = validators[id](input.value);
+
+    state[id] = result.ok;
+    input.classList.toggle('valid',   result.ok);
+    input.classList.toggle('invalid', !result.ok && input.value.length > 0);
+    msg.textContent = result.msg;
+    msg.className = 'field-msg ' + (result.ok ? 'success' : (input.value ? 'error' : 'info'));
+
+    if (id !== 'password') {
+      icon.textContent = result.ok ? '✓' : (input.value ? '✗' : '');
+      icon.style.color = result.ok ? 'var(--success)' : 'var(--error)';
+    }
+
+    checkForm();
+  }
+
+  function checkForm() {
+    const allValid = Object.values(state).every(Boolean);
+    document.getElementById('submitBtn').disabled = !allValid;
+  }
+
+  // ─── Input listeners ──────────────────────────────────────────
+  ['name', 'email', 'phone', 'password'].forEach(id => {
+    const el = document.getElementById(id);
+
+    el.addEventListener('input', () => {
+      if (id === 'password') updateStrength(el.value);
+      // Live validate only after first interaction
+      if (el.dataset.touched) validateField(id);
+    });
+
+    el.addEventListener('blur', () => {
+      if (el.value || el.dataset.touched) {
+        el.dataset.touched = '1';
+        validateField(id);
+      }
+    });
+  });
+
+  // ─── Show/Hide password ───────────────────────────────────────
+  const pwInput = document.getElementById('password');
+  const eyeIcon = document.getElementById('eyeIcon');
+  document.getElementById('togglePw').addEventListener('click', () => {
+    const visible = pwInput.type === 'text';
+    pwInput.type = visible ? 'password' : 'text';
+    eyeIcon.innerHTML = visible
+      ? `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`
+      : `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  });
+
+  // ─── localStorage submissions ─────────────────────────────────
+  function getSubmissions() {
+    try { return JSON.parse(localStorage.getItem('submissions') || '[]'); }
+    catch { return []; }
+  }
+
+  function saveSubmission(data) {
+    const list = getSubmissions();
+    list.unshift(data);
+    localStorage.setItem('submissions', JSON.stringify(list));
+  }
+
+  function renderLog() {
+    const list = getSubmissions();
+    const container = document.getElementById('logList');
+    const empty     = document.getElementById('emptyState');
+    const countEl   = document.getElementById('logCount');
+
+    countEl.textContent = list.length;
+
+    if (!list.length) {
+      container.innerHTML = '';
+      container.appendChild(empty);
+      return;
+    }
+
+    container.innerHTML = list.map((s, i) => `
+      <div class="log-item" style="animation-delay:${i * 0.05}s">
+        <div class="log-avatar">${s.name.charAt(0).toUpperCase()}</div>
+        <div class="log-info">
+          <div class="log-name">${escHtml(s.name)}</div>
+          <div class="log-email">${escHtml(s.email)} · ${escHtml(s.phone)}</div>
+        </div>
+        <div class="log-time">${s.time}</div>
+      </div>
+    `).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ─── Form submit ──────────────────────────────────────────────
+  document.getElementById('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    // Final validation pass
+    ['name','email','phone','password'].forEach(id => {
+      document.getElementById(id).dataset.touched = '1';
+      validateField(id);
+    });
+
+    if (!Object.values(state).every(Boolean)) return;
+
+    const entry = {
+      name:  document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      time:  new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    };
+
+    saveSubmission(entry);
+    renderLog();
+
+    // Reset form
+    document.getElementById('regForm').reset();
+    ['name','email','phone','password'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('valid','invalid');
+      delete el.dataset.touched;
+      document.getElementById('msg-' + id).className = 'field-msg info';
+      if (id !== 'password') document.getElementById('icon-' + id).textContent = '';
+    });
+
+    const msgMap = {
+      name: 'Minimum 2 words, letters only',
+      email: 'Enter a valid email address',
+      phone: '10–15 digits, optional + prefix',
+      password: 'At least 8 chars, upper, lower, number'
+    };
+    Object.entries(msgMap).forEach(([id, msg]) => {
+      document.getElementById('msg-' + id).textContent = msg;
+    });
+
+    document.getElementById('strengthWrap').style.display = 'none';
+    Object.keys(state).forEach(k => state[k] = false);
+    document.getElementById('submitBtn').disabled = true;
+
+    showToast(`Welcome, ${entry.name.split(' ')[0]}! Account created.`);
+  });
+
+  // ─── Toast ────────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ─── Init ─────────────────────────────────────────────────────
+  renderLog();
+</script>
+</body>
+</html>
